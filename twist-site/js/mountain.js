@@ -211,7 +211,7 @@ W.ren.compile(W.scene, W.cam); /* get the stream ready now, so the first pour st
 var V3 = new T.Vector3(), said = '';
 /* labels sit on the right-hand edge of the jar, from wherever you look */
 function at(y) { V3.setFromMatrixColumn(W.cam.matrixWorld, 0).multiplyScalar(JR + .3); V3.x += JX; V3.y += BASE + y; V3.project(W.cam); return [(V3.x + 1) / 2 * W.w + 2, (1 - V3.y) / 2 * W.h - 12]; }
-function tag(id, y, py) { var p = at(y); if (py !== undefined) p[1] = py; $(id).style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; return p[1]; }
+function tag(id, y, py) { var p = at(y), el = $(id); if (py !== undefined) p[1] = py; el.style.transform = 'translate(' + Math.min(p[0], W.w - el.offsetWidth - 4).toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; return p[1]; }
 W.run(function (dt, force) {
   var mv = W.lookStep(dt) || force, f = UI.calm ? 1 : 1 - Math.exp(-dt * 12), q;
   for (q in st) { var d = st[q] - cur[q]; if (d) { cur[q] = Math.abs(d) < 5e-3 ? st[q] : cur[q] + d * f; moved = grainsOld = true; } }
