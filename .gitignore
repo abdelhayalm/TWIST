@@ -1,0 +1,13 @@
+# keep everything out except the website and the two apps
+/*
+!/.gitignore
+!/.github/
+!/README.md
+!/twist-site/
+!/android/
+!/ios/
+.DS_Store
+build/
+.gradle/
+local.properties
+xcuserdata/

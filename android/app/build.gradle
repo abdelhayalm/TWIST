@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'io.github.abdelhayalm.twist'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.abdelhayalm.twist'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+/* the app carries the website itself: the one folder is the source for the web, Android and iOS */
+def site = tasks.register('copySite', Sync) {
+    from rootProject.file('../twist-site')
+    into layout.buildDirectory.dir('site/twist-site')
+}
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('site'))
+tasks.named('preBuild') { dependsOn site }

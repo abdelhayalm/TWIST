@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TWIST: The Mountain</title>
+<meta name="description" content="Turn the mountains of the equation into sand, pour them into the chasms, and see what is left in the jar.">
+<meta name="theme-color" content="#fafaf8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header></header>
+<main id="main" tabindex="-1" class="sand">
+ <div class="main">
+  <section class="side">
+   <h1>The Mountain</h1>
+   <p class="lead">Pour the mountains into the chasms. If the two sides matched, no sand would be left.</p>
+   <div class="ctls"><div id="turn"></div><div id="str"></div>
+   <div class="row"><button id="pour">Pour the sand</button></div></div>
+  </section>
+  <section class="view" aria-label="Sand scene">
+   <canvas id="gl" tabindex="0" role="img" aria-label="Red sand mountains, blue chasms and a jar marked pi squared. Drag, or use the arrow keys, to look around."></canvas>
+   <p class="say" id="say" aria-live="polite"></p>
+   <span class="tag" id="mark">π²</span>
+   <span class="tag" id="lvl" aria-hidden="true" hidden style="background:var(--yellow)"></span>
+  </section>
+ </div>
+ <div class="strip"><div id="eq"></div><div class="ans-pane"><span id="ansL">Left over</span><strong id="ans"></strong></div></div>
+</main>
+<script src="js/three.min.js"></script><script src="js/engine.js"></script><script src="js/world.js"></script><script src="js/ui.js"></script><script src="js/mountain.js"></script>
+</body>
+</html>
