@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TWIST: The Lab</title>
-<meta name="description" content="Set any angle and any view of the Infinity Subtraction Twist and read every number, computed live.">
+<meta name="description" content="Set any angle of the Infinity Subtraction Twist and read what is left over, computed live.">
 <meta name="theme-color" content="#fafaf8">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/site.css">
@@ -17,22 +17,22 @@
  <section class="side" aria-label="Controls">
   <h1>The Lab</h1>
   <div class="tries" role="group" aria-label="Experiments" id="tries"></div>
-  <div class="seg" role="group" aria-label="Shape of the view" id="shape"><button data-v="box">Box</button><button data-v="round">Round</button><button data-v="wave">Wave</button><button data-v="endless">Endless</button></div>
+  <div class="seg" role="group" aria-label="How the surface is added up" id="shape"><button data-v="endless">Endless</button><button data-v="circle">Circle</button></div>
   <p class="note" id="shapeNote" aria-live="polite"></p>
-  <div class="seg two" role="group" aria-label="Which direction is added first" id="order" hidden><button data-v="y">y first</button><button data-v="x">x first</button></div>
-  <div id="turn"></div><div id="sx"></div><div id="sy"></div>
-  <p class="note" id="big" hidden>The picture stops at 16. The numbers use the full size.</p>
+  <div class="seg two" role="group" aria-label="Which direction is added first" id="order"><button data-v="y">y first</button><button data-v="x">x first</button></div>
+  <div id="turn"></div>
+  <p class="note" id="mid">You see the middle. The numbers cover all of it.</p>
   <div class="checks"><label><input type="checkbox" id="cTrack">Rail</label><label><input type="checkbox" id="cDial" checked>Dial</label><label><input type="checkbox" id="cSpin">Spin</label></div>
  </section>
- <section class="view" aria-label="Surface"><canvas id="gl" tabindex="0" role="img" aria-label="The surface inside the chosen view. Drag, or use the arrow keys, to look around."></canvas>
+ <section class="view" aria-label="Surface"><canvas id="gl" tabindex="0" role="img" aria-label="The middle of the surface. Drag, or use the arrow keys, to look around."></canvas>
   <div class="cams" role="group" aria-label="Camera"><button data-c="orbit">Corner</button><button data-c="top">Top</button><button data-c="side">Side</button></div></section>
  <section class="charts" aria-label="Results">
-  <dl class="read"><dt style="--k:var(--red)">Above zero</dt><dd id="rA"></dd><dt style="--k:var(--blue)">Below zero</dt><dd id="rB"></dd><dt style="--k:var(--yellow)" id="tV">Left over</dt><dd id="rV"></dd><dt>Share of π²</dt><dd id="rP"></dd></dl>
-  <figure><figcaption>Volume at every angle<output id="o1"></output></figcaption><svg id="g1" role="img" aria-label="Volume in this view against the angle"></svg><div class="figrow"><button class="ghost" id="keep">Keep this curve</button><span id="kept" aria-live="polite"></span></div></figure>
-  <figure><figcaption><span>Slice area along <span id="ax">x</span></span><output id="o2"></output></figcaption><svg id="g2" tabindex="0" role="slider" aria-label="Where the surface is cut"></svg><div class="figrow"><button id="sweep">Add up the slices</button><button class="ghost" id="all" hidden>Show all</button></div></figure>
+  <dl class="read"><dt style="--k:var(--red)">Above zero</dt><dd>∞</dd><dt style="--k:var(--blue)">Below zero</dt><dd>∞</dd><dt style="--k:var(--yellow)" id="tV">Left over</dt><dd id="rV"></dd><dt>Share of π²</dt><dd id="rP"></dd></dl>
+  <figure><figcaption>Every angle<output id="o1"></output></figcaption><svg id="g1" role="img" aria-label="What is left over against the angle"></svg></figure>
+  <figure><figcaption><span>Slices along <span id="ax">x</span></span><output id="o2"></output></figcaption><svg id="g2" tabindex="0" role="slider" aria-label="Where the surface is cut"></svg><p class="note" id="no2" hidden>The slices add up by hand at 45°. The button takes you there.</p><div class="figrow"><button id="sweep">Add up the slices</button><button class="ghost" id="all" hidden>Show all</button></div></figure>
  </section>
  <div class="strip"><div id="eq"></div></div>
 </main>
-<script src="js/three.min.js"></script><script src="js/engine.js"></script><script src="js/world.js"></script><script src="js/ui.js"></script><script src="js/cut.js"></script><script src="js/lab.js"></script>
+<script src="js/three.min.js"></script><script src="js/engine.js"></script><script src="js/world.js"></script><script src="js/logo.js"></script><script src="js/ui.js"></script><script src="js/cut.js"></script><script src="js/lab.js"></script>
 </body>
 </html>

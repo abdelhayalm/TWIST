@@ -53,25 +53,49 @@ window.TwistRide = function (W) {
     }; o.material.needsUpdate = true;
   });
 
+  /* ---- the line of the ride, worked out once. The train follows the exact rail; your seat and the speed follow a
+     rounded copy of it, so every climb and drop is one unbroken curve ---- */
+  var N = 1440, TAU = 2 * Math.PI, R0 = W.trackR(), y = [], len = [0], v = [], rate = [], eye = [], aim;
+  function at(t, ph) { var f = ((ph / TAU) % 1 + 1) % 1 * N, i = Math.floor(f), q = f - i; return t[i % N] * (1 - q) + t[(i + 1) % N] * q; }
+  function round(t, w) { /* average over w radians to each side, the middle counting most */
+    var n = Math.round(w / TAU * N), o = [], i, j, s, m; for (i = 0; i < N; i++) { for (s = m = 0, j = -n; j <= n; j++) { var k = 1 + Math.cos(Math.PI * j / (n + 1)); s += k * t[(i + j + N) % N]; m += k; } o.push(s / m); } return o;
+  }
+  for (i = 0; i < N; i++) y.push(W.railY(i / N * TAU));
+  for (i = 0; i < N; i++) {
+    var rise = y[(i + 1) % N] - y[i], flat = R0 * TAU / N, step = Math.hypot(rise, flat), top = -9; len.push(len[i] + step);
+    for (var j = -20; j <= 60; j++) top = Math.max(top, y[(i + j + N) % N]); eye.push(top + 2);       /* clear of the rail under you and just ahead */
+    v.push(Math.sqrt(9 + 15 * Math.max(0, 3.4 - y[i]))); rate.push(v[i] * flat / step / R0);           /* gravity decides the speed */
+  }
+  eye = round(eye, .34); aim = round(y, .42); v = round(v, .4); rate = round(rate, .4);
+  function along(ph, d) { /* the angle d further down the rail, measured on the rail itself */
+    var f = ((ph / TAU) % 1 + 1) % 1 * N, i = Math.floor(f), s = len[i] + (len[i + 1] - len[i]) * (f - i) + d, turn = Math.floor(s / len[N]); s -= turn * len[N];
+    var lo = 0, hi = N; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (len[m] <= s) lo = m; else hi = m; } return (lo + (s - len[lo]) / (len[hi] - len[lo]) + turn * N) / N * TAU;
+  }
+  var bk = new T.Vector3(), fr = new T.Vector3(); function spot(ph, o) { return o.set(R0 * Math.cos(ph), at(y, ph), R0 * Math.sin(ph)); }
+
   /* ---- the seat: last in the train, eyes level, leaning into the bend as speed builds ---- */
   var A = new T.PerspectiveCamera(), B = new T.PerspectiveCamera(), tgt = new T.Vector3(), mid = new T.Vector3(0, .2, 0), eu = new T.Euler(0, 0, 0, 'YXZ'), lq = new T.Quaternion(), pull = 0, odd = false;
-  function smooth(ph, w) { for (var i = -4, s = 0; i <= 4; i++) s += W.railY(ph + w * i / 4); return s / 9; }
   /* p: the same values given to W.place, plus speed */
-  return function (p) {
+  function seat(p) {
     var R = W.trackR(), a = p.ridePhi, e = p.ride, k = p.trk; all.visible = k > .02 && p.train; all.scale.y = Math.max(.02, k); all.position.y = W.FLOOR * (1 - all.scale.y);
     if (all.visible) {
-      F = W.frame(a, F); var s = a + 2.7 * Math.max(.25, Math.hypot(F.t.x, F.t.z)) / R;
-      cars.forEach(function (c) { W.frame(s, F); mt.makeBasis(F.s.negate(), F.n, F.t); mt.setPosition(F.p); c.matrix.copy(mt); s += GAP * Math.max(.25, Math.hypot(F.t.x, F.t.z)) / R; });
+      F = F || W.frame(a);
+      cars.forEach(function (c, i) { /* each car stands on two axles, so it tips over a crest the way a real one does */
+        var s = 2.7 + GAP * i; spot(along(a, s - .45), bk); spot(along(a, s + .45), fr); F.t.subVectors(fr, bk).normalize(); F.n.set(0, 1, 0).addScaledVector(F.t, -F.t.y).normalize(); F.s.crossVectors(F.n, F.t);
+        mt.makeBasis(F.s, F.n, F.t); mt.setPosition(bk.add(fr).multiplyScalar(.5)); c.matrix.copy(mt);
+      });
       gates.forEach(function (g) { g[0].position.set(R * Math.cos(g[1]), 0, R * Math.sin(g[1])); });
     }
     if (e < .0005) return;
     if ((odd = !odd)) W.ren.shadowMap.needsUpdate = false; /* shadows are redrawn every second frame: nobody can tell, and the ride stays smooth */
     var cam = W.cam, ph = Math.max(.0008, p.pol), fast = Math.min(1, Math.max(0, (p.speed - 3) / 7)); pull += (fast - pull) * .06;
     A.position.set(p.dist * Math.sin(ph) * Math.sin(p.az), p.dist * Math.cos(ph) + p.ty, p.dist * Math.sin(ph) * Math.cos(p.az)); A.lookAt(0, p.ty, 0);
-    var b = a + 5.6 / R; B.position.set(R * Math.cos(a), Math.max(smooth(a, .3) + 2, W.railY(a) + 1.45, W.railY(a + .16) + 1.5, W.railY(a + .3) + 1.45), R * Math.sin(a));
-    tgt.set(R * Math.cos(b), smooth(b, .35) + .35, R * Math.sin(b)).lerp(mid, .07); W.frame(a, F); up.set(0, 1, 0).addScaledVector(F.s, .05 + .15 * pull); B.up.copy(up); B.lookAt(tgt);
+    var b = a + 5.6 / R; B.position.set(R * Math.cos(a), at(eye, a), R * Math.sin(a));
+    tgt.set(R * Math.cos(b), at(aim, b) + .35, R * Math.sin(b)).lerp(mid, .07); W.frame(a, F); up.set(0, 1, 0).addScaledVector(F.s, .05 + .15 * pull); B.up.copy(up); B.lookAt(tgt);
     eu.set(Math.max(-.5, Math.min(.6, -W.look.pol * .6)), W.look.az, 0); B.quaternion.multiply(lq.setFromEuler(eu));
     cam.position.lerpVectors(A.position, B.position, e); cam.quaternion.slerpQuaternions(A.quaternion, B.quaternion, Math.min(1, e * 1.15)); cam.fov = 26 + ((cam.aspect < 1 ? 76 : 60) + 9 * pull - 26) * e; cam.updateProjectionMatrix();
-  };
+  }
+  seat.speed = function (ph) { return at(v, ph); }; seat.rate = function (ph) { return at(rate, ph); };
+  return seat;
 };
 })();

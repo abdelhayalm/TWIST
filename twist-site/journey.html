@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TWIST: The Journey</title>
+<meta name="description" content="Ride and turn Dr Michael Woodley's Infinity Subtraction Twist. Every number and every shape is computed from the equation while you watch.">
+<meta name="theme-color" content="#fafaf8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header></header>
+<main id="main" tabindex="-1">
+<section class="journey" id="journey" aria-label="The journey">
+ <div class="stage" id="stage" data-beat="0">
+  <div class="scene">
+   <div class="panel" aria-hidden="true"><i class="swatch"></i></div><div class="corner" aria-hidden="true"></div>
+   <canvas class="gl" id="gl" tabindex="0" role="img" aria-label="The surface of the equation in three dimensions. Drag, or use the arrow keys, to look around."></canvas>
+   <div class="intro" id="intro">
+    <h1>Infinity minus infinity can leave something.</h1>
+    <p class="lead">You are riding the answer. The rail is as high as the volume at that angle: red above zero, blue below.</p>
+    <div class="row"><button id="go">Start the story</button><button class="ghost" id="pause">Pause the ride</button></div>
+   </div>
+   <div class="beats">
+    <article class="beat" data-b="1"><h2>Start with a flat picture.</h2><p class="lead">Straight lines, seen from above. Remember the two thickest ones. They will never leave zero.</p></article>
+    <article class="beat" data-b="2"><h2>The equation pulls.</h2><p class="lead">Two mountains rise and two chasms sink. Here they match exactly, so nothing is left.</p></article>
+    <article class="beat" data-b="3"><h2>Turn it. It breaks.</h2><p class="lead">Same mountains, same chasms. But at 45° the total is −π², about −9.87.</p></article>
+    <article class="beat" data-b="4"><h2>It never ends.</h2><p class="lead">You were looking at the middle. The surface goes on for ever, closer and closer to zero, never there. That is where the balance is lost.</p></article>
+    <article class="beat" data-b="5"><h2>Cut it open.</h2><p class="lead">The open face is one slice. Red adds to the total, blue takes away. Blue has more.</p></article>
+    <article class="beat" data-b="6"><h2>Add up the slices.</h2><p class="lead">A slice is endless too. Count its whole length and blue always wins. All the slices together make −π².</p></article>
+    <article class="beat" data-b="7"><h2>Keep turning. It flips.</h2><p class="lead">A quarter turn puts red where blue was. At 135° the answer is +π².</p></article>
+    <article class="beat" data-b="8"><h2>Now you drive.</h2><p class="lead">The rail is back. Its height is what is left at each angle. Drag the scene to look around.</p><div class="ctls"><div id="turn1"></div></div></article>
+   </div>
+   <div class="sum" aria-hidden="true"><span><canvas class="inf" data-s="+"></canvas></span>−<span><canvas class="inf" data-s="-"></canvas></span></div>
+  </div>
+  <div class="strip"><div id="eq1"></div><div class="ans-pane"><span id="ansL">Left over</span><strong id="ans"></strong></div></div>
+ </div>
+</section>
+
+<section class="live" id="live"><div class="live-in">
+ <h2>The equation, while it happens.</h2>
+ <p class="lead">Turn is the only thing you change. Yellow is the answer it forces.</p>
+ <div class="eqwrap"><div id="eq2"></div></div>
+ <div class="curve"><div class="plot"><svg id="wave" viewBox="0 -11 360 22" preserveAspectRatio="none" role="img" aria-label="What is left over at every angle: a wave between minus pi squared and pi squared"></svg><i id="dot"></i><b>π²</b><b>−π²</b></div><div class="deg" aria-hidden="true"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span></div></div>
+ <div id="turn2"></div>
+</div></section>
+
+<section class="motto">
+ <div role="img" aria-label="Minus pi squared is at most infinity minus infinity, which is at most pi squared">−π² ≤ <canvas class="inf" data-s="+" data-big="1"></canvas> − <canvas class="inf" data-s="-" data-big="1"></canvas> ≤ π²</div>
+ <p>Red and blue both go on for ever. Their difference never leaves the space between −π² and π².</p>
+</section>
+
+<section class="doors" aria-label="Go further">
+ <div class="door"><div><h2>The Mountain</h2><p class="lead">Turn the mountains into sand, fill the chasms, and see what is left in the jar.</p><a class="btn" href="mountain.html">Open The Mountain</a></div><div class="jar" aria-hidden="true"><i id="jar"></i><u>π²</u></div></div>
+ <div class="door"><div><h2>The Lab</h2><p class="lead">Any angle, and the slices behind the number. All worked out in front of you.</p><a class="btn" href="lab.html">Open the Lab</a></div><div class="mini" aria-hidden="true"><svg viewBox="0 0 200 120" id="mini"></svg></div></div>
+</section>
+</main>
+<footer><span>Theory: The Woodley Infinity Subtraction Twist, by Dr Michael Woodley.</span><span>Every value on this page is computed live, then rounded.</span></footer>
+<script src="js/three.min.js"></script><script src="js/engine.js"></script><script src="js/world.js"></script><script src="js/logo.js"></script><script src="js/ui.js"></script><script src="js/ride.js"></script><script src="js/cut.js"></script><script src="js/open.js"></script><script src="js/home.js"></script>
+</body>
+</html>

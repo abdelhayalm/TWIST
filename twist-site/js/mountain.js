@@ -5,7 +5,7 @@ UI.header('The Mountain');
 var W = TwistWorld($('gl'), { hs: HS, free: true }), eq = UI.equation($('eq'), 'compact');
 /* The jar is to scale: its floor area times the height of its mark is exactly pi squared, in the same units as the dunes. */
 var JR = 2.08, AREA = Math.PI * JR * JR, JH = Twist.PI2 * HS / AREA, RIMY = JH + 1.1, BASE = W.FLOOR + .1, JX = 8.7;
-var GRAINS = 100000, FLY = .32, REPOSE = .5, st = { phi: 135, k: 4 }, cur = { phi: 135, k: 4 }, res, t = 0, lvl = 0, goal = 0, moved = true, grainsOld = true;
+var GRAINS = 100000, FLY = .32, REPOSE = .5, SIDE = 5.6, st = { phi: 135 }, cur = { phi: 135 }, res, t = 0, lvl = 0, goal = 0, moved = true, grainsOld = true;
 
 /* a low sun, on this page only: ripples and slopes read by their shadows */
 var lid; W.scene.children.forEach(function (o) { if (o.isDirectionalLight) { o.position.set(-13, 11.5, 3); o.intensity = .95; }
@@ -72,18 +72,20 @@ function level(tab, vol) { /* height above which exactly vol is left */
   return (lo + (tab[lo] - vol) / (tab[lo] - tab[hi] || 1)) / BINS * .25;
 }
 function survey() {
-  var v = Twist.view(cur.k), X = v[0], Y = v[1], c = Math.cos(cur.phi * D), s = Math.sin(cur.phi * D), n = 0; res = Twist.volume(cur.phi * D, Twist.rect(X, Y));
+  /* The sheet you see is the middle of a surface that never ends. In the middle both sides hold the same (mid); what is left over comes from beyond its edges */
+  var X = SIDE, Y = SIDE, c = Math.cos(cur.phi * D), s = Math.sin(cur.phi * D), n = 0, mid = Twist.volume(cur.phi * D, Twist.rect(X, Y)).above, v = Twist.whole(cur.phi * D);
+  res = { mid: mid, above: mid + Math.max(0, v), below: mid + Math.max(0, -v), total: v };
   for (var j = 0; j <= N; j++) for (var i = 0; i <= N; i++, n++) {
     var x = gs[i] * X, y = gs[j] * Y, u = x * c - y * s, w = x * s + y * c, A = 1 + u * u, B = 1 + w * w, fu = w * (1 - u * u) / (A * A * B), fv = u * (1 - w * w) / (A * B * B);
     P[3 * n] = x; P[3 * n + 2] = -y; F0[n] = u * w / (A * B); FU[2 * n] = u; FU[2 * n + 1] = w; GX[n] = HS * (fu * c + fv * s); GY[n] = HS * (-fu * s + fv * c); wt[n] = gd[i] * X * gd[j] * Y;
   }
-  dg.attributes.fuv.needsUpdate = true; table(tabU, 1, res.above); table(tabD, -1, res.below);
+  dg.attributes.fuv.needsUpdate = true; table(tabU, 1, mid); table(tabD, -1, mid);
 }
 var jarLevel = 0;
 function settle() {
   var big = Math.max(res.above, res.below), out = Math.min(1, t * (1 + FLY)) * big, inn = Math.max(0, Math.min(1, t * (1 + FLY) - FLY)) * big, extra = res.above - res.below, n;
-  var gone = Math.min(res.above, out), filled = Math.min(res.below, inn), c = level(tabU, res.above - gone), L = level(tabD, filled);
-  if (gone >= res.above) c = 1; var goldUp = extra > 0 ? Math.max(0, Math.min(1, (gone - res.below) / (.07 * big))) : 0, goldDown = extra < 0 ? Math.max(0, Math.min(1, (filled - res.above) / (.07 * big))) : 0;
+  var gone = Math.min(res.above, out), filled = Math.min(res.below, inn), c = level(tabU, res.mid - gone), L = level(tabD, filled);
+  if (gone >= res.mid) c = 1;
   for (n = 0; n < V; n++) {
     var f = F0[n], y, gx = 0, gy = 0;
     /* just outside the edge of the sand the mesh dips under the floor, so the visible edge is the exact curve and not the grid */
@@ -91,8 +93,8 @@ function settle() {
     else y = -f > L * .5 ? -L * HS : f * HS;
     var l = 1 / Math.sqrt(1 + gx * gx + gy * gy); P[3 * n + 1] = y + .015; Nr[3 * n] = -gx * l; Nr[3 * n + 1] = l; Nr[3 * n + 2] = gy * l; M2[2 * n + 1] = 2;
   }
-  sandU.cut.value.set(c, L, goldUp, goldDown);
-  for (n = 0; n <= RIM; n++) { var r = rim[n], o = r[0], a = V + 2 * n, base = Math.min(0, F0[o] * HS); for (var e = 0; e < 2; e++, a++) { P[3 * a] = P[3 * o]; P[3 * a + 2] = P[3 * o + 2]; P[3 * a + 1] = e ? base : F0[o] > 0 ? Math.max(.015, P[3 * o + 1]) : P[3 * o + 1]; Nr[3 * a] = r[1]; Nr[3 * a + 1] = 0; Nr[3 * a + 2] = r[2]; M2[2 * a] = F0[o] > 0 ? goldUp : goldDown; M2[2 * a + 1] = Math.min(1, F0[o] > 0 ? P[3 * o + 1] - .015 : Math.max(0, -F0[o] - L) * HS); } }
+  sandU.cut.value.set(c, L, 0, 0);
+  for (n = 0; n <= RIM; n++) { var r = rim[n], o = r[0], a = V + 2 * n, base = Math.min(0, F0[o] * HS); for (var e = 0; e < 2; e++, a++) { P[3 * a] = P[3 * o]; P[3 * a + 2] = P[3 * o + 2]; P[3 * a + 1] = e ? base : F0[o] > 0 ? Math.max(.015, P[3 * o + 1]) : P[3 * o + 1]; Nr[3 * a] = r[1]; Nr[3 * a + 1] = 0; Nr[3 * a + 2] = r[2]; M2[2 * a + 1] = Math.min(1, F0[o] > 0 ? P[3 * o + 1] - .015 : Math.max(0, -F0[o] - L) * HS); } }
   dg.attributes.position.needsUpdate = dg.attributes.normal.needsUpdate = dg.attributes.mix2.needsUpdate = true;
   /* the jar fills with what red cannot place, or starts full and pays what is missing */
   jarLevel = extra >= 0 ? Math.max(0, inn - res.below) : Twist.PI2 - Math.max(0, out - res.above); if (Math.abs(extra) < .004) jarLevel = 0; heap(jarLevel, extra < 0);
@@ -145,13 +147,13 @@ var fly = new T.ShaderMaterial({
   vertexShader: 'attribute vec4 s;uniform float t,px;uniform vec4 cut,jet;uniform vec2 cs;varying vec3 vC;\n' +
     'float surf(vec2 p){float u=p.x*cs.x-p.y*cs.y,v=p.x*cs.y+p.y*cs.x,f=u*v/((1.+u*u)*(1.+v*v));return ' + HS.toFixed(1) + '*(f>0.?max(0.,f-cut.x):max(f,-cut.y));}\n' +
     'void main(){float p=(t*' + (1 + FLY).toFixed(2) + '-position.z)/' + FLY.toFixed(2) + ';if(p<=0.||p>=1.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}\n' +
-    'float r=s.w,r2=fract(r*57.31),r3=fract(r*191.7),k=s.z;vec3 q;float grow=1.;\n' +
+    'float r=s.w,r2=fract(r*57.31),r3=fract(r*191.7),k=s.z;vec3 q;float grow=k<.5?1.:smoothstep(0.,.12,k<1.5?p:1.-p);\n' +
     /* the side path of each grain bends a little, so the flow braids like real sand */
     'vec2 a=position.xy,b=s.xy;\n' +
     'if(k<.5){float e=smoothstep(0.,1.,pow(p,1.35));vec2 d=b-a;vec2 g=mix(a,b,e)+vec2(-d.y,d.x)/(length(d)+.01)*sin(3.1416*p)*(sin(a.y*2.3)*.3+(r-.5)*.3);q=vec3(g.x,surf(g)+.025+.12*r2*abs(sin(p*13.+r*40.))*(1.-p),-g.y);}\n' +
     'else{float h=k<1.5?p:1.-p;vec2 o=k<1.5?a:b,m=vec2(jet.x,jet.y)+vec2(r-.5,r2-.5)*.36;\n' +
       'if(h<.5){float e=pow(h*2.,1.5);vec2 g=mix(o,m,e);q=vec3(g.x,surf(g)+.025+.1*r3*abs(sin(h*22.+r*40.))*(1.-e),-g.y);}\n' +
-      'else{float w=h*2.-1.;vec3 c=vec3(m.x,surf(m)+.025,-m.y),z=vec3(' + JX.toFixed(2) + '+(r-.5)*.5,jet.z,(r2-.5)*.5);q=mix(c,z,w);q.y+=4.*w*(1.-w)*jet.w+(r3-.5)*.24*sin(3.1416*w);grow=1.15;}}\n' +
+      'else{float w=h*2.-1.;vec3 c=vec3(m.x,surf(m)+.025,-m.y),z=vec3(' + JX.toFixed(2) + '+(r-.5)*.5,jet.z,(r2-.5)*.5);q=mix(c,z,w);q.y+=4.*w*(1.-w)*jet.w+(r3-.5)*.24*sin(3.1416*w);grow*=1.15;}}\n' +
     'vec3 red=vec3(.90,.27,.17),yel=vec3(.97,.79,.24);vec3 c=k<.5?red:k<1.5?mix(red,yel,smoothstep(0.,.3,p)):yel;vC=c*(.78+.36*r3);vec4 m4=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*m4;gl_PointSize=clamp((.028+.022*r2)*grow*px/-m4.z,1.,2.2+.8*r2);}',
   fragmentShader: 'varying vec3 vC;void main(){vec2 c=gl_PointCoord*2.-1.;if(dot(c,c)>1.)discard;gl_FragColor=vec4(vC,1.);}'
 });
@@ -160,7 +162,7 @@ var seed = 1; function rnd() { seed = (seed * 48271) % 2147483647; return seed /
 function look(tab, f) { var q = Math.min(BINS - 1e-6, f / .25 * BINS), b = Math.floor(q); return tab[b] + (tab[b + 1] - tab[b]) * (q - b); }
 /* one list of grains for the hills, one for the holes. Every grain leaves or lands at the moment the level passes its own height */
 function sample(sign, tab, exact, big) {
-  var L = [], v = Twist.view(cur.k), c = Math.cos(cur.phi * D), s = Math.sin(cur.phi * D), tot = 0, n, acc = rnd(), per;
+  var L = [], v = [SIDE, SIDE], c = Math.cos(cur.phi * D), s = Math.sin(cur.phi * D), tot = 0, n, acc = rnd(), per;
   for (n = 0; n < V; n++) if (F0[n] * sign > 0) tot += wt[n] * F0[n] * sign; per = GRAINS * exact / big / (tot || 1);
   for (n = 0; n < V; n++) {
     var f0 = F0[n] * sign; if (f0 <= 0) continue; acc += wt[n] * f0 * per;
@@ -175,25 +177,30 @@ function sample(sign, tab, exact, big) {
 function grains() {
   grainsOld = false; seed = 11; var big = Math.max(res.above, res.below), both = Math.min(res.above, res.below) / big, BK = 260, U = [], H = [], n = 0, i, b;
   for (i = 0; i <= BK; i++) { U.push([]); H.push([]); }
-  sample(1, tabU, res.above, big).forEach(function (p) { U[Math.floor(p[2] * BK)].push(p); }); sample(-1, tabD, res.below, big).forEach(function (p) { H[Math.floor(p[2] * BK)].push(p); });
+  sample(1, tabU, res.mid, big).forEach(function (p) { U[Math.floor(p[2] * BK)].push(p); }); sample(-1, tabD, res.mid, big).forEach(function (p) { H[Math.floor(p[2] * BK)].push(p); });
   function put(p, q, delay, kind) { if (n >= GRAINS) return; A[3 * n] = p[0]; A[3 * n + 1] = p[1]; A[3 * n + 2] = delay; S[4 * n] = q[0]; S[4 * n + 1] = q[1]; S[4 * n + 2] = kind; S[4 * n + 3] = rnd(); n++; }
   function byY(p, q) { return p[1] - q[1]; }
   for (b = 0; b <= BK; b++) {
-    var u = U[b], h = H[b], paired = b / BK < both; u.sort(byY); h.sort(byY); /* neighbours travel together */
-    if (paired && u.length && h.length) for (i = 0; i < u.length; i++) put(u[i], h[Math.floor(i * h.length / u.length)], u[i][2], 0);
-    else if (!paired) { for (i = 0; i < u.length; i++) put(u[i], u[i], u[i][2], 1); for (i = 0; i < h.length; i++) put(h[i], h[i], h[i][2], 2); }
+    var u = U[b], h = H[b]; u.sort(byY); h.sort(byY); /* neighbours travel together */
+    if (h.length) for (i = 0; i < u.length; i++) put(u[i], h[Math.floor(i * h.length / u.length)], u[i][2], 0);
+  }
+  /* then the rest: from beyond the red edges into the jar, or from the jar out past the blue edges */
+  var sign = res.total > 0 ? 1 : -1, c = Math.cos(cur.phi * D), s = Math.sin(cur.phi * D);
+  for (i = Math.round(GRAINS * (1 - both)); i > 0;) {
+    var e = Math.floor(rnd() * 4), w = (rnd() * 2 - 1) * SIDE, d = SIDE + (e ? 6 : .7) * Math.pow(rnd(), 1.4), p = e === 0 ? [d, w] : e === 1 ? [-d, w] : e === 2 ? [w, d] : [w, -d];
+    if (sign * Twist.height(p[0] * c - p[1] * s, p[0] * s + p[1] * c) > 0) { put(p, p, both + (1 - both) * rnd(), sign > 0 ? 1 : 2); i--; }
   }
   g.setDrawRange(0, n); g.attributes.position.needsUpdate = g.attributes.s.needsUpdate = true;
 }
 /* the arc is just high enough to clear the rim of the jar */
 function aim() {
-  var X = Twist.view(cur.k)[0], lx = Math.min(X * .9, 3.4), y1 = BASE + pileTop, w = (JX - JR - lx) / (JX - lx), y0 = 0;
+  var lx = 3.4, y1 = BASE + pileTop, w = (JX - JR - lx) / (JX - lx), y0 = 0;
   fly.uniforms.cs.value.set(Math.cos(cur.phi * D), Math.sin(cur.phi * D)); fly.uniforms.jet.value.set(lx, 0, y1, Math.max(1.5, (BASE + RIMY + .45 - (y0 + (y1 - y0) * w)) / (4 * w * (1 - w))));
 }
 
 function words() {
   var v = res.total, d = Math.abs(v), done = lvl >= 1;
-  $('say').textContent = d < .02 ? (done ? 'A perfect match. Nothing left.' : 'Two sides, exactly equal.') :
+  $('say').textContent = d < .02 ? (done ? 'At this angle the two sides match. Turn it, and something is left.' : 'At this angle the two sides are equal.') :
     v > 0 ? (done ? UI.num(d) + ' of sand had nowhere to go.' : 'More mountain than chasm.') : (done ? 'The chasms were short by ' + UI.num(d) + '. The jar paid it.' : 'More chasm than mountain. The jar starts full.');
   $('ansL').textContent = v < -.02 ? 'Short by this much' : 'Left over'; $('ans').textContent = UI.num(v);
 }
@@ -201,9 +208,8 @@ var pour = $('pour');
 function setGoal(x) { clearTimeout(first); goal = x; pour.textContent = x ? 'Put it back' : 'Pour the sand'; }
 pour.onclick = function () { setGoal(goal ? 0 : 1); if (UI.calm) { t = lvl = goal; moved = true; } };
 function back() { t = lvl = 0; setGoal(0); moved = grainsOld = true; }
-var a = UI.slider($('turn'), { label: 'Turn', glyph: 'turn', min: 0, max: 360, step: 1, fmt: function (v) { return Math.round(v) + '°'; }, on: function (v) { st.phi = v; back(); } }),
-    b = UI.slider($('str'), { label: 'Stretch', glyph: 'view', min: 1, max: 6, step: .1, fmt: function (v) { return Math.round(v * 10) / 10 + '×'; }, on: function (v) { st.k = v; back(); } });
-a.set(st.phi); b.set(st.k);
+var a = UI.slider($('turn'), { label: 'Turn', glyph: 'turn', min: 0, max: 360, step: 1, fmt: function (v) { return Math.round(v) + '°'; }, on: function (v) { st.phi = v; back(); } });
+a.set(st.phi);
 /* the first pour starts by itself, once */
 var first = UI.calm ? 0 : setTimeout(function () { setGoal(1); }, 1800);
 
@@ -215,14 +221,14 @@ function tag(id, y, py) { var p = at(y), el = $(id); if (py !== undefined) p[1] 
 W.run(function (dt, force) {
   var mv = W.lookStep(dt) || force, f = UI.calm ? 1 : 1 - Math.exp(-dt * 12), q;
   for (q in st) { var d = st[q] - cur[q]; if (d) { cur[q] = Math.abs(d) < 5e-3 ? st[q] : cur[q] + d * f; moved = grainsOld = true; } }
-  if (moved || !res) { survey(); var w = Twist.view(cur.k); eq({ phi: cur.phi * D, X: w[0], Y: w[1], total: res.total }); mv = true; }
-  if (t !== goal && cur.phi === st.phi && cur.k === st.k) { if (grainsOld) grains(); t = Math.max(0, Math.min(1, t + (goal ? dt / 9 : -dt / 2.8))); moved = true; sandU.run.value.y += goal ? dt : -dt * 3; }
+  if (moved || !res) { survey(); eq({ phi: cur.phi * D, X: Infinity, Y: Infinity, total: res.total }); mv = true; }
+  if (t !== goal && cur.phi === st.phi) { if (grainsOld) grains(); t = Math.max(0, Math.min(1, t + (goal ? dt / 9 : -dt / 2.8))); moved = true; sandU.run.value.y += goal ? dt : -dt * 3; }
   /* the last grain is down: the heap levels itself */
   if (t < 1) lvl = 0; else if (lvl < 1) { lvl = Math.min(1, lvl + dt / 1.1); moved = true; }
   if (moved) { sandU.run.value.x = Math.min(1, t * 14, (1 - t) * 14); settle(); aim(); moved = false; mv = true; }
   if (!mv) return false;
-  var v = Twist.view(cur.k), asp = W.w / W.h, small = asp < 1.1;
-  W.place({ phi: cur.phi * D, X: v[0], Y: v[1], h: 1, below: 1, az: -.38 + W.look.az, pol: Math.max(.05, Math.min(1.5, 1.12 + W.look.pol)), dist: Math.max(35, 41 / asp) * (1 + .035 * (cur.k - 1)) * W.look.zoom, ty: -.4, ox: small ? -.12 : -.065, oy: small ? .05 : .02 });
+  var asp = W.w / W.h, small = asp < 1.1;
+  W.place({ phi: cur.phi * D, X: SIDE, Y: SIDE, h: 1, below: 1, az: -.38 + W.look.az, pol: Math.max(.05, Math.min(1.5, 1.12 + W.look.pol)), dist: Math.max(35, 41 / asp) * W.look.zoom, ty: -.4, ox: small ? -.12 : -.065, oy: small ? .05 : .02 });
   sandU.upx.value = 2 * Math.tan(W.cam.fov * D / 2) / (W.h * W.ren.getPixelRatio()); fly.uniforms.t.value = t; pts.visible = t > 0 && t < 1; fly.uniforms.px.value = W.h * W.ren.getPixelRatio() / (2 * Math.tan(W.cam.fov * D / 2));
   var key = (lvl >= 1) + res.total.toFixed(2); if (key !== said) { said = key; words(); }
   W.cam.updateMatrixWorld(); var y1 = tag('mark', JH), low = jarLevel * HS / AREA, y2 = Math.max(y1 + 26, at(low)[1]);

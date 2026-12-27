@@ -96,7 +96,7 @@ function World(canvas, opt) {
   for (i = 0; i < 24; i++) { var a = i * PI / 12, big = i % 3 === 0, tk = new T.Mesh(new T.BoxGeometry(big ? .75 : .32, .05, big ? .1 : .05), inkM); tk.position.set(R0 * Math.cos(a), 0, R0 * Math.sin(a)); tk.rotation.y = -a; dial.add(tk); }
   var ball = new T.Mesh(new T.SphereGeometry(.42, 32, 24), new T.MeshStandardMaterial({ color: C.yellow, roughness: .25, envMapIntensity: .9 })); ball.castShadow = true; scene.add(ball);
 
-  /* ---- roller-coaster: the height of the rail at angle a is the volume computed at angle a ---- */
+  /* ---- roller-coaster: the height of the rail at angle a is what is left over at angle a ---- */
   var TS = 480, track = new T.Group(), VT = new Float32Array(TS + 1), railG = [], TP = { R: R0, key: '' }; track.visible = false; scene.add(track);
   for (i = 0; i < 2; i++) {
     var g = new T.BufferGeometry(), RS = 6, ix = [];
@@ -115,11 +115,9 @@ function World(canvas, opt) {
     F.t.set(R * (Math.cos(ph + e) - Math.cos(ph - e)), railY(ph + e) - railY(ph - e), R * (Math.sin(ph + e) - Math.sin(ph - e))).normalize();
     F.n.set(0, 1, 0).addScaledVector(F.t, -F.t.y).normalize(); F.s.crossVectors(F.t, F.n); return F;
   }
-  function setTrack(X, Y, R) {
-    var key = [X.toFixed(3), Y.toFixed(3), R.toFixed(2)].join(); if (key === TP.key) return; TP.key = key; TP.R = R;
-    var Q = TS / 4, i, k, poly = Twist.rect(X, Y);
-    for (i = 0; i <= Q / 2; i++) { var v = Twist.volume(i / TS * 2 * PI, poly).total; [i, Q - i].forEach(function (n) { VT[n] = VT[n + 2 * Q] = v; VT[(n + Q) % TS] = VT[(n + 3 * Q) % TS] = -v; }); }
-    VT[0] = VT[Q] = VT[2 * Q] = VT[3 * Q] = 0; VT[TS] = VT[0];
+  function setTrack(R, sign) {
+    var key = [R.toFixed(2), sign || 1].join(); if (key === TP.key) return; TP.key = key; TP.R = R;
+    var i, k; for (i = 0; i <= TS; i++) VT[i] = (sign || 1) * Twist.whole(i / TS * 2 * PI);
     var F = frame(0), p = new T.Vector3(), mt = new T.Matrix4(), col = new T.Color(), red = new T.Color(C.red), blue = new T.Color(C.blue), grey = new T.Color(0x8d9296);
     railG.forEach(function (g, w) {
       var P = g.attributes.position.array, o = 0;

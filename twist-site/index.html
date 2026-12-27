@@ -3,61 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TWIST: infinity minus infinity leaves something</title>
-<meta name="description" content="Ride, turn and stretch Dr Michael Woodley's Infinity Subtraction Twist. Every number and every shape is computed from the equation while you watch.">
+<title>TWIST: infinity minus infinity isn’t always zero</title>
+<meta name="description" content="See Dr Michael Woodley's Infinity Subtraction Twist in 3D. Explore the figure, ride through its world, then take the Journey, The Mountain and the Lab.">
 <meta name="theme-color" content="#fafaf8">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/show.css">
 </head>
-<body>
+<body class="home">
+<div class="open" id="open" aria-hidden="true"><div class="top"><i></i></div><div class="low"><i></i></div></div>
+<script>try{if(location.hash||sessionStorage.twistIn&&performance.getEntriesByType("navigation")[0].type!=="reload")document.getElementById("open").remove()}catch(e){}</script>
 <a class="skip" href="#main">Skip to content</a>
 <header></header>
 <main id="main" tabindex="-1">
-<section class="journey" id="journey" aria-label="The journey">
- <div class="stage" id="stage" data-beat="0">
-  <div class="scene">
-   <div class="panel" aria-hidden="true"><i class="swatch"></i></div><div class="corner" aria-hidden="true"></div>
-   <canvas class="gl" id="gl" tabindex="0" role="img" aria-label="The surface of the equation in three dimensions. Drag, or use the arrow keys, to look around."></canvas>
-   <div class="intro" id="intro">
-    <h1>Infinity minus infinity leaves something.</h1>
-    <p class="lead">You are riding the answer. The rail is as high as the volume at that angle: red above zero, blue below.</p>
-    <div class="row"><button id="go">Start the story</button><button class="ghost" id="pause">Pause the ride</button></div>
-   </div>
-   <div class="beats">
-    <article class="beat" data-b="1"><h2>Start with a flat picture.</h2><p class="lead">Straight lines, seen from above. Remember the two thickest ones. They will never leave zero.</p></article>
-    <article class="beat" data-b="2"><h2>The equation pulls.</h2><p class="lead">Two mountains rise and two chasms sink. They match exactly, so the total is zero.</p></article>
-    <article class="beat" data-b="3"><h2>Turn it. Still zero.</h2><p class="lead">Inside a square view, red and blue cancel at every angle.</p></article>
-    <article class="beat" data-b="4"><h2>Stretch the view. It breaks.</h2><p class="lead">A longer view lets in more blue than red. The total drops below zero, but never past −π².</p></article>
-    <article class="beat" data-b="5"><h2>Cut it open.</h2><p class="lead">The open face is one slice. Red adds to the total, blue takes away. Blue has more.</p></article>
-    <article class="beat" data-b="6"><h2>Add up the slices.</h2><p class="lead">Every slice has more blue than red, so the total falls with each one. Their sum is the answer.</p></article>
-    <article class="beat" data-b="7"><h2>Stretch it the other way.</h2><p class="lead">Same surface, same turn, but long along x. Red now wins by the same amount. The direction you stretch first picks the sign.</p></article>
-    <article class="beat" data-b="8"><h2>Now you drive.</h2><p class="lead">The rail is back, built from your view. Drag the scene to look around.</p><div class="ctls"><div id="turn1"></div><div id="str1"></div></div></article>
-   </div>
-   <div class="sum" aria-hidden="true"><span><canvas class="inf" data-s="+"></canvas><i id="sA" style="font-style:normal"></i></span>−<span><canvas class="inf" data-s="-"></canvas><i id="sB" style="font-style:normal"></i></span></div>
+<section class="hero" aria-label="Infinity minus infinity"><div class="show" id="show">
+ <video id="reel" muted loop playsinline preload="none" poster="media/trailer.webp" width="1600" height="900" aria-hidden="true" tabindex="-1"><source src="media/trailer.mp4" type="video/mp4"></video>
+ <i class="b1" aria-hidden="true"></i><i class="b2" aria-hidden="true"></i>
+ <div class="gl"><canvas id="gl" tabindex="0" role="img" aria-label="The TWIST surface in three dimensions. Drag, or use the arrow keys, to look around."></canvas></div>
+ <div class="hi"><h1>Infinity minus infinity.</h1><p class="lead">It isn’t always zero.</p>
+  <div class="acts"><a class="btn" href="#explore" id="open3d">Explore it in 3D</a><a class="more" href="journey.html">Start the Journey</a></div></div>
+ <button class="hold" id="hold" aria-label="Pause the film"></button>
+ <div class="ex" id="ex" hidden>
+  <div class="seg" role="group" aria-label="What to explore"><button data-m="explore">Figure</button><button data-m="world">World</button></div>
+  <button class="close" id="close">Close</button>
+  <div class="zoom" id="zoom" role="group" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+  <div class="bar">
+   <div class="set" id="setF"><div id="turn"></div><a class="more" href="lab.html">More controls in the Lab</a></div>
+   <div class="set" id="setW" hidden><p>The rail is as high as the volume at that angle. Red is above zero, blue is below.</p><div class="row"><button id="pause">Pause the ride</button><button class="ghost" id="seat">See it from above</button></div></div>
+   <div class="ans-pane"><span id="ansL">Left over</span><strong id="ans"></strong></div>
   </div>
-  <div class="strip"><div id="eq1"></div><div class="ans-pane"><span id="ansL">Volume inside this view</span><strong id="ans"></strong></div></div>
+ </div>
+</div></section>
+
+<section class="pair">
+ <div class="words"><h2>Two infinities.</h2><p class="lead">Red is everything above zero. Blue is everything below. The surface never ends, so both go on for ever.</p><p class="lead">So take one from the other. What is left?</p></div>
+ <img src="media/two.webp" width="1600" height="900" alt="A red ribbon and a blue ribbon, each looped into an infinity sign" loading="lazy">
+</section>
+
+<section class="scrub" id="scrub" aria-label="How the figure works"><div class="pin">
+ <canvas id="film" role="img" aria-label="A flat painting rises into red mountains and blue chasms, then turns"></canvas>
+ <div class="caps">
+  <article><h2>It begins as a flat picture.</h2><p class="lead">Straight lines and plain colours. The two thickest lines mark zero.</p></article>
+  <article><h2>One equation lifts it.</h2><p class="lead">Red rises above zero. Blue sinks below.</p></article>
+  <article><h2>Here it balances.</h2><p class="lead">Every mountain has a chasm to match. Nothing is left over.</p></article>
+  <article><h2>Turn it. Something is left.</h2><p class="lead">You only see the middle. The surface runs on for ever, and turning it tips the balance.</p></article>
+ </div>
+ <dl class="sums"><div class="r"><dt>Above zero</dt><dd>∞</dd></div><div class="u"><dt>Below zero</dt><dd>∞</dd></div><div class="y"><dt>Left over</dt><dd id="nV"></dd></div></dl>
+</div></section>
+
+<section class="line">
+ <h2>It all comes from one equation.</h2>
+ <div class="fx" role="img" aria-label="f of x and y equals x times y, divided by one plus x squared, times one plus y squared"><span><i>f</i>(<i>x</i>, <i>y</i>) =</span><span class="frac"><span><i>x</i> <i>y</i></span><span>(1 + <i>x</i>²)(1 + <i>y</i>²)</span></span></div>
+ <p class="lead">When <i>x</i> and <i>y</i> have the same sign, the surface is above zero. When their signs differ, it is below.</p>
+</section>
+
+<section class="limit">
+ <div class="words"><h2><span class="pi">π²</span> is the limit.</h2><p class="lead">Turn the surface, and what is left rises and falls like a wave. At its highest it is π², about 9.87. It never goes past.</p><a class="more" href="mountain.html">Pour the sand yourself</a></div>
+ <img src="media/limit.webp" width="1600" height="900" alt="Golden sand in a glass jar, filled up to a black line that marks pi squared" loading="lazy">
+</section>
+
+<section class="ways" aria-labelledby="waysH">
+ <h2 id="waysH">Now go inside.</h2>
+ <div class="grid">
+  <a class="w1" href="#world"><img src="media/world.webp" width="1600" height="900" alt="" loading="lazy"><span><strong>The World</strong><span>Ride the train, or look down on the whole city.</span></span></a>
+  <a class="w2" href="journey.html"><img src="media/ride.webp" width="1200" height="675" alt="" loading="lazy"><span><strong>The Journey</strong><span>The whole story, one step at a time.</span></span></a>
+  <a class="w3" href="mountain.html"><img src="media/pour.webp" width="1200" height="675" alt="" loading="lazy"><span><strong>The Mountain</strong><span>Turn the volumes into sand and pour.</span></span></a>
+  <a class="w4" href="lab.html"><img src="media/lab.webp" width="1200" height="675" alt="" loading="lazy"><span><strong>The Lab</strong><span>Set the angle and test the idea.</span></span></a>
  </div>
 </section>
 
-<section class="live" id="live"><div class="live-in">
- <h2>The equation, while it happens.</h2>
- <p class="lead">Black tiles are the numbers you change. Yellow is the answer they force.</p>
- <div class="eqwrap"><div id="eq2"></div></div>
- <div class="two"><div id="turn2"></div><div id="str2"></div></div>
- <div id="bal"></div>
-</div></section>
-
-<section class="motto">
- <div role="img" aria-label="Minus pi squared is at most infinity minus infinity, which is at most pi squared">−π² ≤ <canvas class="inf" data-s="+" data-big="1"></canvas> − <canvas class="inf" data-s="-" data-big="1"></canvas> ≤ π²</div>
- <p>Widen the view and red and blue both grow without end. Their difference never leaves the space between −π² and π².</p>
+<section class="cinema" id="watch" aria-labelledby="watchH">
+ <h2 id="watchH">Watch the whole film.</h2>
+ <p class="lead">From the first loop to the last grain of sand, in under three minutes.</p>
+ <div class="screen"><video id="whole" controls playsinline preload="none" poster="media/film.webp" width="1920" height="1080" aria-label="The TWIST film, with music. Every idea in it is also told in words in the Journey."><source src="media/twist-film.mp4" type="video/mp4"></video>
+  <button id="playFilm" hidden aria-label="Play the film, 2 minutes 45 seconds"><span>Play<small>2:45</small></span></button></div>
 </section>
 
-<section class="doors" aria-label="Go further">
- <div class="door"><div><h2>The Mountain</h2><p class="lead">Turn the mountains into sand, fill the chasms, and see what is left in the jar.</p><a class="btn" href="mountain.html">Open The Mountain</a></div><div class="jar" aria-hidden="true"><i id="jar"></i><u>π²</u></div></div>
- <div class="door"><div><h2>The Lab</h2><p class="lead">Any angle, any view, any slice. Every number is yours to change.</p><a class="btn" href="lab.html">Open the lab</a></div><div class="mini" aria-hidden="true"><svg viewBox="0 0 200 120" id="mini"></svg></div></div>
+<section class="last">
+ <div class="words"><h2>Something is left.</h2><p class="lead">TWIST is short for The Woodley Infinity Subtraction Twist, a theory by Dr Michael Woodley.</p><a class="btn" href="journey.html">Start the Journey</a></div>
+ <img src="media/last.webp" width="1600" height="900" alt="A yellow infinity sign turning into sand and falling into the jar" loading="lazy">
 </section>
 </main>
-<footer><span>Theory: The Woodley Infinity Subtraction Twist, by Dr Michael Woodley.</span><span>Every value on this page is computed live.</span></footer>
-<script src="js/three.min.js"></script><script src="js/engine.js"></script><script src="js/world.js"></script><script src="js/ui.js"></script><script src="js/ride.js"></script><script src="js/cut.js"></script><script src="js/home.js"></script>
+<footer><span>Theory: The Woodley Infinity Subtraction Twist, by Dr Michael Woodley.</span><span>Every number comes from the equation.</span></footer>
+<script src="js/three.min.js"></script><script src="js/engine.js"></script><script src="js/world.js"></script><script src="js/logo.js"></script><script src="js/ui.js"></script><script src="js/ride.js"></script><script src="js/open.js"></script><script src="js/film.js"></script><script src="js/show.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Logo, header, live equation, balance picture, infinity ribbons. */
+/* Header, live equation, balance picture, infinity ribbons. */
 (function () {
 'use strict';
 var PI = Math.PI, UI = window.TwistUI = {}, calm = UI.calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -6,32 +6,16 @@ var num = UI.num = function (v, d) { d = d === undefined ? 2 : d; var s = Math.a
 UI.signed = function (v) { var s = num(v); return v > 0 && s !== '0.00' ? '+' + s : s; };
 UI.len = function (v) { return v === Infinity ? '∞' : v >= 1e4 ? v.toExponential(1).replace('.0', '').replace('e+4', '×10⁴').replace('e+5', '×10⁵').replace('e+6', '×10⁶') : v >= 100 || v === Math.round(v) && v >= 20 ? v.toFixed(0) : v >= 20 ? v.toFixed(1) : v.toFixed(2); };
 
-/* ---- logo: the I is a ribbon with half a twist. Red above, blue below, zero where it crosses ---- */
-function ribbon(phase) {
-  var a = '', b = '', W = 10.5, H = 72, n = 48, seg = { r: [], b: [] }, cur = null, out = { r: '', b: '' };
-  for (var i = 0; i <= n; i++) {
-    var w = W * Math.cos(phase + PI * i / n), k = w >= 0 ? 'r' : 'b', y = H * i / n, hw = Math.max(.9, Math.abs(w));
-    if (k !== cur) { if (cur) seg[cur].push([hw, y]); flush(); cur = k; seg[k] = []; if (i) seg[k].push([.9, y - H / n]); }
-    seg[k].push([hw, y]);
-  }
-  flush();
-  function flush() { if (!cur || !seg[cur].length) return; var s = seg[cur], l = s.map(function (p) { return (147 - p[0]).toFixed(2) + ' ' + p[1].toFixed(2); }), r = s.slice().reverse().map(function (p) { return (147 + p[0]).toFixed(2) + ' ' + p[1].toFixed(2); }); out[cur] += 'M' + l.concat(r).join('L') + 'Z'; seg[cur] = []; }
-  return out;
-}
-UI.logo = function () {
-  var p = ribbon(0);
-  return '<svg class="logo" viewBox="0 0 284 72" role="img" aria-label="TWIST"><g fill="none" stroke="currentColor" stroke-width="15" stroke-miterlimit="12">' +
-    '<path d="M0 7.5H52M26 7.5V72"/><path d="M61 -6L78 66L96.500 6L115 66L132 -6"/><path d="M215 22C213 11 204 7.500 194 7.500C183 7.500 174.500 12 174.500 20.500C174.500 40 215.500 30 215.500 50.500C215.500 60 206 64.500 194.500 64.500C182 64.500 173.500 60 172 48"/><path d="M232 7.5H284M258 7.5V72"/></g>' +
-    '<path class="lr" fill="#d6210f" d="' + p.r + '"/><path class="lb" fill="#1a4a9f" d="' + p.b + '"/></svg>';
-};
+/* ---- logo: drawn by logo.js. Here the hourglass in the middle turns once ---- */
 UI.spin = function (svg) {
-  if (calm || svg._s) return; svg._s = true; var t0 = performance.now(), r = svg.querySelector('.lr'), b = svg.querySelector('.lb');
-  (function f(t) { var x = Math.min(1, (t - t0) / 1500), e = 1 - Math.pow(1 - x, 4), p = ribbon(e * 2 * PI); r.setAttribute('d', p.r); b.setAttribute('d', p.b); if (x < 1) requestAnimationFrame(f); else svg._s = false; })(t0);
+  if (calm || svg._s) return; svg._s = true; var t0 = performance.now();
+  (function f(t) { var x = Math.max(0, Math.min(1, (t - t0) / 1100)); TwistLogo.turn(svg, -2 * PI * (1 - Math.pow(1 - x, 4))); if (x < 1) requestAnimationFrame(f); else svg._s = false; })(t0);
 };
 UI.header = function (page) {
-  var h = document.querySelector('header'), L = [['index.html', 'Journey'], ['mountain.html', 'The Mountain'], ['lab.html', 'Lab']];
-  h.innerHTML = '<a class="home" href="index.html" aria-label="TWIST, start">' + UI.logo() + '</a><nav aria-label="Main">' + L.map(function (l) { return '<a href="' + l[0] + '"' + (l[1] === page ? ' aria-current="page"' : '') + '>' + l[1] + '</a>'; }).join('') + '</nav>';
-  var s = h.querySelector('svg'); setTimeout(function () { UI.spin(s); }, 500); h.querySelector('.home').addEventListener('pointerenter', function () { UI.spin(s); });
+  var h = document.querySelector('header'), L = [['journey.html', 'Journey'], ['mountain.html', 'The Mountain'], ['lab.html', 'Lab']];
+  if (page !== 'Home') try { sessionStorage.twistIn = 1; } catch (e) { } /* coming back from here, the opening screen has been seen */
+  h.innerHTML = '<a class="home" href="index.html" aria-label="TWIST, start">' + TwistLogo.svg() + '</a><nav aria-label="Main">' + L.map(function (l) { return '<a href="' + l[0] + '"' + (l[1] === page ? ' aria-current="page"' : '') + '>' + l[1] + '</a>'; }).join('') + '</nav>';
+  var s = h.querySelector('svg'); TwistLogo.draw(s, 9); setTimeout(function () { UI.spin(s); }, 500); h.querySelector('.home').addEventListener('pointerenter', function () { UI.spin(s); });
 };
 
 /* ---- the live equation. Black tiles are the numbers you control, yellow is the answer ---- */
@@ -42,12 +26,12 @@ UI.equation = function (el, kind) {
   var ints = '<span class="ints">' + integral('X') + integral('Y') + '</span>';
   el.classList.add('eqn', kind);
   el.setAttribute('role', 'img');
-  if (kind === 'full') el.innerHTML = '<span class="lhs"><i>V</i> =</span>' + ints + '<span class="frac"><span class="nb">(' + U + ') (' + V + ')</span><span class="den"><span class="nb">(1 + (' + U + ')²)</span> <span class="nb">(1 + (' + V + ')²)</span></span></span><span class="end"><i>dy dx</i> <span class="nb">= <b class="t ans" data-k="v"></b></span></span>';
-  else el.innerHTML = '<span class="lhs"><i>V</i> =</span>' + ints + '<span class="fn"><i>f</i>(' + U + ', ' + V + ')</span> <i class="nb">dy dx</i>';
+  if (kind === 'full') el.innerHTML = '<span class="lhs"><i>V</i> =</span>' + ints + '<span class="frac"><span class="nb">(' + U + ') (' + V + ')</span><span class="den"><span class="nb">(1 + (' + U + ')²)</span> <span class="nb">(1 + (' + V + ')²)</span></span></span><span class="end"><i data-k="d"></i> <span class="nb">= <b class="t ans" data-k="v"></b></span></span>';
+  else el.innerHTML = '<span class="lhs"><i>V</i> =</span>' + ints + '<span class="fn"><i>f</i>(' + U + ', ' + V + ')</span> <i class="nb" data-k="d"></i>';
   var nodes = [].slice.call(el.querySelectorAll('[data-k]')), was = {};
   return function (st) {
     var c = Math.cos(st.phi), s = Math.sin(st.phi), lx = st.plain || UI.len(st.X), ly = st.plain || UI.len(st.Y),
-      val = { c: num(c), s: num(Math.abs(s)), s1: s >= 0 ? '−' : '+', s2: '', 'X+': st.plain ? '' : lx, 'X-': st.plain || '−' + lx, 'Y+': st.plain ? '' : ly, 'Y-': st.plain || '−' + ly, v: num(st.total) };
+      val = { c: num(c), s: num(Math.abs(s)), s1: s >= 0 ? '−' : '+', s2: '', 'X+': st.plain ? '' : lx, 'X-': st.plain || '−' + lx, 'Y+': st.plain ? '' : ly, 'Y-': st.plain || '−' + ly, v: num(st.total), d: st.X === Infinity ? 'dA' : 'dy dx' };
     val.s2 = c >= 0 ? '+' : '−';
     nodes.forEach(function (n, i) {
       var k = n.dataset.k, x = val[k];
@@ -60,30 +44,15 @@ UI.equation = function (el, kind) {
   };
 };
 
-/* ---- balance: the red row and the blue row are the two volumes, yellow is what one row is short of ---- */
-UI.balance = function (el) {
-  el.classList.add('bal');
-  el.innerHTML = '<div class="row"><div class="p red"><span>Above zero</span><b></b></div><div class="p gap"><span>Left over</span><b></b></div></div><div class="row"><div class="p blue"><span>Below zero</span><b></b></div><div class="p gap"><span>Left over</span><b></b></div></div>';
-  var p = el.querySelectorAll('.p');
-  return function (r) {
-    var m = Math.max(r.above, r.below) || 1, d = r.above - r.below;
-    p[0].style.flexGrow = r.above / m; p[2].style.flexGrow = r.below / m; p[1].style.flexGrow = Math.max(0, -d) / m; p[3].style.flexGrow = Math.max(0, d) / m;
-    p[1].hidden = -d / m < .004; p[3].hidden = d / m < .004;
-    p[1].classList.toggle('thin', -d / m < .2); p[3].classList.toggle('thin', d / m < .2); p[0].classList.toggle('thin', r.above / m < .2); p[2].classList.toggle('thin', r.below / m < .2);
-    p[0].lastChild.textContent = num(r.above); p[2].lastChild.textContent = num(r.below); p[1].lastChild.textContent = p[3].lastChild.textContent = num(d);
-  };
-};
-
 /* ---- sliders ---- */
 UI.slider = function (el, o) {
   var id = 's' + Math.random().toString(36).slice(2, 7);
   el.classList.add('ctl');
-  el.innerHTML = '<label for="' + id + '"><span>' + (o.glyph === 'turn' ? '<svg viewBox="-16 -16 32 32" aria-hidden="true"><g><rect x="-10" y="-10" width="20" height="20"/><path d="M-10 0H10M0-10V10"/></g></svg>' : o.glyph === 'view' ? '<svg class="wide" viewBox="-30 -16 60 32" aria-hidden="true"><rect/></svg>' : '') + o.label + '</span><output></output></label><input id="' + id + '" type="range" min="' + o.min + '" max="' + o.max + '" step="' + o.step + '">';
+  el.innerHTML = '<label for="' + id + '"><span>' + (o.glyph === 'turn' ? '<svg viewBox="-16 -16 32 32" aria-hidden="true"><g><rect x="-10" y="-10" width="20" height="20"/><path d="M-10 0H10M0-10V10"/></g></svg>' : '') + o.label + '</span><output></output></label><input id="' + id + '" type="range" min="' + o.min + '" max="' + o.max + '" step="' + o.step + '">';
   var inp = el.querySelector('input'), out = el.querySelector('output'), g = el.querySelector('svg>*');
   function show(v) {
     out.textContent = o.fmt(v); inp.setAttribute('aria-valuetext', o.fmt(v)); inp.style.setProperty('--f', (v - o.min) / (o.max - o.min) * 100 + '%');
     if (o.glyph === 'turn') g.setAttribute('transform', 'rotate(' + v + ')');
-    if (o.glyph === 'view') { var a = 10 * Math.pow(v, .5), b = 10 / Math.pow(v, .5); g.setAttribute('x', -a); g.setAttribute('y', -b); g.setAttribute('width', 2 * a); g.setAttribute('height', 2 * b); }
   }
   inp.addEventListener('input', function () { show(+inp.value); o.on(+inp.value); });
   return { set: function (v) { inp.value = v; show(v); } };

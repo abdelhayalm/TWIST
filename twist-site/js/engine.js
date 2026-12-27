@@ -51,16 +51,15 @@
     for (var p = [], i = 0; i < n; i++) { var a = i / n * 2 * Math.PI, R = r(a); p.push([R * Math.cos(a), R * Math.sin(a)]); }
     return p;
   }
-  /* what the volume settles to when the view is stretched without end along y */
-  function endless(phi) { var s = Math.sin(2 * phi); return Math.abs(s) < 1e-9 ? 0 : -Math.PI * Math.PI * Math.sign(s); }
-  /* area of the slice at x when y runs over everything */
-  function slice(phi, x) {
-    var s = Math.sin(2 * phi), w = Math.abs(Math.sin(phi)) + Math.abs(Math.cos(phi));
-    return Math.abs(s) < 1e-9 ? 0 : -Math.sign(s) * Math.PI * w / (w * w + x * x);
-  }
+  /* The whole surface. It has no edges, and its total is the formula in Dr Woodley's paper, with the signs of his table.
+     The same number comes out of volume() when the piece it measures grows without end inside the outline L·exp(−π/4·cos 2θ). */
+  function whole(phi) { return -Math.PI * Math.PI * Math.sin(2 * phi); }
+  /* The paper adds up slices at 45°: slice(x) = ∓π√2 / (2 + x²). part is the sum of all the slices before x. Both hold at 45° and every quarter turn from there */
+  function slice(phi, x) { return whole(phi) / Math.PI * Math.SQRT2 / (2 + x * x); }
+  function part(phi, x) { return whole(phi) * (Math.atan(x / Math.SQRT2) / Math.PI + .5); }
   /* the journey's view: square at k=1, k times longer than wide after that */
   function view(k) { return [5.6 * Math.pow(k, -0.45), 5.6 * Math.pow(k, 0.55)]; }
 
-  var api = { height: height, volume: volume, rect: rect, radial: radial, endless: endless, slice: slice, view: view, PI2: Math.PI * Math.PI };
+  var api = { height: height, volume: volume, rect: rect, radial: radial, whole: whole, part: part, slice: slice, view: view, PI2: Math.PI * Math.PI };
   if (typeof module !== 'undefined') module.exports = api; else root.Twist = api;
 })(this);
